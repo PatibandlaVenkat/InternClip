@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "InternClip",
+  "version": "0.1.0",
+  "description": "Save internships in one click, check student eligibility, and never miss a deadline.",
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Save with InternClip"
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "permissions": ["activeTab", "scripting", "storage"]
+}

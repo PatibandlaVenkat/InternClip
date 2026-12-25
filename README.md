@@ -10,6 +10,8 @@ Local-first: your data stays in your browser, no account needed.
 
 - **Day 1** — Project scaffold (Vite + React + TypeScript), Manifest V3,
   placeholder popup that loads in Chrome.
+- **Day 2** — Static popup UI with sample internship data, eligibility card,
+  skill-match chips and save actions in a minimal monochrome design system.
 
 ## Develop
 

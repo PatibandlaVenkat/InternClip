@@ -40,6 +40,14 @@ function Logo() {
   );
 }
 
+function openProfile() {
+  if (typeof chrome !== "undefined" && chrome.runtime?.openOptionsPage) {
+    chrome.runtime.openOptionsPage();
+    return;
+  }
+  window.open("/options.html", "_blank");
+}
+
 function Popup() {
   return (
     <main className="popup-shell">
@@ -47,6 +55,9 @@ function Popup() {
         <Logo />
         <span className="brand">InternClip</span>
         <span className="portal-badge">{sampleInternship.portal}</span>
+        <button className="profile-button" type="button" onClick={openProfile}>
+          Profile
+        </button>
       </header>
 
       <section className="popup-body">
@@ -110,7 +121,7 @@ function Popup() {
           </button>
         </div>
 
-        <p className="foot">Day 2 build — static popup UI with sample data</p>
+        <p className="foot">Day 3 build — profile page with local storage</p>
       </section>
     </main>
   );

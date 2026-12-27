@@ -1,16 +1,11 @@
-import { StrictMode } from "react";
+import { StrictMode, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "../styles.css";
-
-const sampleInternship = {
-  role: "React Native Developer Intern",
-  company: "NovaTech",
-  portal: "Internshala",
-  location: "Remote",
-  stipend: "₹25,000/month",
-  duration: "6 months",
-  deadline: "Closes in 6 days",
-};
+import {
+  extractFromActiveTab,
+  sampleInternship,
+  type ExtractedInternship,
+} from "../lib/extract";
 
 const eligibilityChecks = [
   { label: "Batch", requirement: "2028", status: "Match" },
@@ -49,28 +44,89 @@ function openProfile() {
 }
 
 function Popup() {
+  const [internship, setInternship] =
+    useState<ExtractedInternship>(sampleInternship);
+  const [status, setStatus] = useState("Reading this page…");
+
+  useEffect(() => {
+    extractFromActiveTab()
+      .then((extracted) => {
+        setInternship(extracted);
+        setStatus(
+          extracted.portal === "Sample"
+            ? "Sample data — open an internship page and reopen InternClip."
+            : "Detected on this page. Edit anything that looks wrong.",
+        );
+      })
+      .catch(() => {
+        setStatus("Could not read this page. Edit the fields manually.");
+      });
+  }, []);
+
+  function updateField<K extends keyof ExtractedInternship>(
+    field: K,
+    value: ExtractedInternship[K],
+  ) {
+    setInternship((current) => ({ ...current, [field]: value }));
+  }
+
   return (
     <main className="popup-shell">
       <header className="head">
         <Logo />
         <span className="brand">InternClip</span>
-        <span className="portal-badge">{sampleInternship.portal}</span>
+        <span className="portal-badge">{internship.portal}</span>
         <button className="profile-button" type="button" onClick={openProfile}>
           Profile
         </button>
       </header>
 
       <section className="popup-body">
-        <div className="role-block">
-          <h1 className="role-title">{sampleInternship.role}</h1>
-          <p className="role-sub">
-            {sampleInternship.company} · {sampleInternship.location}
-          </p>
-          <div className="meta-row">
-            <span>{sampleInternship.stipend}</span>
-            <span>{sampleInternship.duration}</span>
-            <span className="deadline">{sampleInternship.deadline}</span>
-          </div>
+        <p className="detect-status">{status}</p>
+
+        <div className="edit-grid">
+          <label className="field field-wide">
+            <span>Role</span>
+            <input
+              value={internship.role}
+              onChange={(event) => updateField("role", event.target.value)}
+            />
+          </label>
+          <label className="field">
+            <span>Company</span>
+            <input
+              value={internship.company}
+              onChange={(event) => updateField("company", event.target.value)}
+            />
+          </label>
+          <label className="field">
+            <span>Location</span>
+            <input
+              value={internship.location}
+              onChange={(event) => updateField("location", event.target.value)}
+            />
+          </label>
+          <label className="field">
+            <span>Stipend</span>
+            <input
+              value={internship.stipend}
+              onChange={(event) => updateField("stipend", event.target.value)}
+            />
+          </label>
+          <label className="field">
+            <span>Duration</span>
+            <input
+              value={internship.duration}
+              onChange={(event) => updateField("duration", event.target.value)}
+            />
+          </label>
+          <label className="field field-wide">
+            <span>Deadline</span>
+            <input
+              value={internship.deadline}
+              onChange={(event) => updateField("deadline", event.target.value)}
+            />
+          </label>
         </div>
 
         <section className="card eligibility-card" aria-label="Eligibility">
@@ -121,7 +177,7 @@ function Popup() {
           </button>
         </div>
 
-        <p className="foot">Day 3 build — profile page with local storage</p>
+        <p className="foot">Day 4 build — page extraction with editable fields</p>
       </section>
     </main>
   );

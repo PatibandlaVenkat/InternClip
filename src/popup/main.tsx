@@ -177,7 +177,7 @@ function Popup() {
           </button>
         </div>
 
-        <p className="foot">Day 4 build — page extraction with editable fields</p>
+        <p className="foot">Day 5 build — smarter portal extraction</p>
       </section>
     </main>
   );

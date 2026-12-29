@@ -1,4 +1,4 @@
-import { StrictMode, useEffect, useState } from "react";
+import { StrictMode, useEffect, useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "../styles.css";
 import {
@@ -6,12 +6,9 @@ import {
   sampleInternship,
   type ExtractedInternship,
 } from "../lib/extract";
-
-const eligibilityChecks = [
-  { label: "Batch", requirement: "2028", status: "Match" },
-  { label: "CGPA", requirement: "7.5+", status: "Match" },
-  { label: "Branch", requirement: "CSE", status: "Match" },
-];
+import { checkEligibility } from "../lib/eligibility";
+import { defaultProfile, type StudentProfile } from "../lib/profile";
+import { loadProfile } from "../lib/storage";
 
 const matchedSkills = ["React Native", "TypeScript", "JavaScript", "REST APIs"];
 const missingSkills = ["Redux", "Testing"];
@@ -47,8 +44,14 @@ function Popup() {
   const [internship, setInternship] =
     useState<ExtractedInternship>(sampleInternship);
   const [status, setStatus] = useState("Reading this page…");
+  const [profile, setProfile] = useState<StudentProfile>(defaultProfile);
+  const eligibility = useMemo(
+    () => checkEligibility(internship.pageText, profile),
+    [internship.pageText, profile],
+  );
 
   useEffect(() => {
+    loadProfile().then(setProfile).catch(() => undefined);
     extractFromActiveTab()
       .then((extracted) => {
         setInternship(extracted);
@@ -131,16 +134,37 @@ function Popup() {
 
         <section className="card eligibility-card" aria-label="Eligibility">
           <div className="card-head">
-            <h2>You are eligible</h2>
-            <span className="status-pill status-success">3/3 match</span>
+            <h2>{eligibility.headline}</h2>
+            <span
+              className={
+                eligibility.verdict === "eligible"
+                  ? "status-pill status-success"
+                  : eligibility.verdict === "not-eligible"
+                    ? "status-pill status-error"
+                    : "status-pill"
+              }
+            >
+              {eligibility.known
+                ? `${eligibility.matched}/${eligibility.known} match`
+                : "Check posting"}
+            </span>
           </div>
           <ul className="check-list">
-            {eligibilityChecks.map((check) => (
+            {eligibility.checks.map((check) => (
               <li key={check.label}>
-                <span className="check-icon" aria-hidden="true">✓</span>
+                <span
+                  className={`check-icon check-${check.status}`}
+                  aria-hidden="true"
+                >
+                  {check.status === "match"
+                    ? "✓"
+                    : check.status === "mismatch"
+                      ? "×"
+                      : "?"}
+                </span>
                 <span className="check-label">{check.label}</span>
                 <span className="check-value">{check.requirement}</span>
-                <span className="check-status">{check.status}</span>
+                <span className="check-status">Yours {check.yours}</span>
               </li>
             ))}
           </ul>
@@ -177,7 +201,7 @@ function Popup() {
           </button>
         </div>
 
-        <p className="foot">Day 5 build — smarter portal extraction</p>
+        <p className="foot">Day 6 build — real eligibility checks</p>
       </section>
     </main>
   );

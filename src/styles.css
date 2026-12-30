@@ -442,3 +442,8 @@ button {
 .check-unknown {
   color: var(--warning);
 }
+
+.skill-empty {
+  color: var(--muted);
+  font-size: 12px;
+}

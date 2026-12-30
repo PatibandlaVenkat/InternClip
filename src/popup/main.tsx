@@ -9,9 +9,7 @@ import {
 import { checkEligibility } from "../lib/eligibility";
 import { defaultProfile, type StudentProfile } from "../lib/profile";
 import { loadProfile } from "../lib/storage";
-
-const matchedSkills = ["React Native", "TypeScript", "JavaScript", "REST APIs"];
-const missingSkills = ["Redux", "Testing"];
+import { matchSkills } from "../lib/skills";
 
 function Logo() {
   return (
@@ -48,6 +46,10 @@ function Popup() {
   const eligibility = useMemo(
     () => checkEligibility(internship.pageText, profile),
     [internship.pageText, profile],
+  );
+  const skillMatch = useMemo(
+    () => matchSkills(internship.pageText, profile.skills),
+    [internship.pageText, profile.skills],
   );
 
   useEffect(() => {
@@ -173,23 +175,41 @@ function Popup() {
         <section className="card" aria-label="Skill match">
           <div className="card-head">
             <h2>Skill match</h2>
-            <span className="match-score">67%</span>
+            <span className="match-score">
+              {skillMatch.score === null ? "No skills listed" : `${skillMatch.score}%`}
+            </span>
           </div>
           <div className="match-bar" aria-hidden="true">
-            <span style={{ width: "67%" }} />
+            <span style={{ width: `${skillMatch.score ?? 0}%` }} />
           </div>
-          <p className="skill-group-label">You have</p>
-          <div className="chip-row">
-            {matchedSkills.map((skill) => (
-              <span className="chip chip-matched" key={skill}>{skill}</span>
-            ))}
-          </div>
-          <p className="skill-group-label">Missing</p>
-          <div className="chip-row">
-            {missingSkills.map((skill) => (
-              <span className="chip chip-missing" key={skill}>{skill}</span>
-            ))}
-          </div>
+          {skillMatch.required.length ? (
+            <>
+              <p className="skill-group-label">You have</p>
+              <div className="chip-row">
+                {skillMatch.matched.length ? (
+                  skillMatch.matched.map((skill) => (
+                    <span className="chip chip-matched" key={skill}>{skill}</span>
+                  ))
+                ) : (
+                  <span className="skill-empty">None of the listed skills yet</span>
+                )}
+              </div>
+              <p className="skill-group-label">Missing</p>
+              <div className="chip-row">
+                {skillMatch.missing.length ? (
+                  skillMatch.missing.map((skill) => (
+                    <span className="chip chip-missing" key={skill}>{skill}</span>
+                  ))
+                ) : (
+                  <span className="skill-empty">Nothing missing</span>
+                )}
+              </div>
+            </>
+          ) : (
+            <p className="skill-empty">
+              This posting does not list recognised skills.
+            </p>
+          )}
         </section>
 
         <div className="actions">
@@ -201,7 +221,7 @@ function Popup() {
           </button>
         </div>
 
-        <p className="foot">Day 6 build — real eligibility checks</p>
+        <p className="foot">Day 7 build — real skill matching</p>
       </section>
     </main>
   );

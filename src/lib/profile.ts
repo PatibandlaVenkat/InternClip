@@ -25,5 +25,6 @@ export const defaultProfile: StudentProfile = {
     "PostgreSQL",
     "Java",
     "SQL",
+    "REST APIs",
   ],
 };
